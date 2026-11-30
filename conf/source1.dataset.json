@@ -606,7 +606,7 @@
     "url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/\u00a3{id}",
     "useLocalFile": "no",
     "hasFilter": "yes",
-    "attrs": "variation_id,allele_id,name,type,dbsnp_id,chromosome,start,stop,position_vcf,reference_allele,alternate_allele,assembly,germline_classification,germline_condition,germline_condition_id,review_status,last_evaluated,number_submitters,gene_id,gene_symbol,hgnc_id,[]phenotype_list,[]phenotype_ids,[]hgvs_expressions,[]submissions,[]functional_consequences",
+    "attrs": "variation_id,allele_id,name,type,dbsnp_id,chromosome,start,stop,position_vcf,reference_allele,alternate_allele,assembly,germline_classification,germline_condition,germline_condition_id,review_status,last_evaluated,number_submitters,gene_id,gene_symbol,hgnc_id,[]phenotype_list,[]phenotype_ids,[]hgvs_expressions,[]submissions,[]functional_consequences,[]hgvs_transcripts,[]rcv",
     "compact_fields": "name,type,germline_classification,gene_symbol,review_status,chromosome,number_submitters,position_vcf,reference_allele,alternate_allele",
     "test_entries_count": "10000",
     "bucketMethod": "numeric",

@@ -25,6 +25,27 @@ ClinVar is a freely accessible public archive of reports of the relationships am
 - **Review Status Tracking**: Captures assertion criteria and review status (stars)
 - **Phenotype Associations**: Links variants to disease phenotypes and HPO terms
 - **AlleleID Tracking**: Preserves NCBI's AlleleID for variant allele grouping
+- **Per-condition classifications (`rcv`)**: a VCV is not one assertion —
+  ClinVar splits it into one RCV per condition and classifies each separately.
+  `rcv` carries one record for every RCV of a **multi-RCV** VCV (single-RCV
+  records are exactly the aggregate already stored, and they are the large
+  majority, so the list is omitted for them):
+
+  | field | meaning |
+  |---|---|
+  | `rcv_accession`, `rcv_version` | `RCV000477906`, `18` |
+  | `condition_name` | condition this RCV was classified against |
+  | `condition_db`, `condition_id` | `MedGen`/`C0268338`, `MONDO`/`MONDO:0017314`, ... |
+  | `classification` | `Benign`, `Likely benign`, `Uncertain significance`, `Conflicting`, ... |
+  | `review_status` | `criteria provided, single submitter`, ... |
+  | `submission_count` | submissions grouped under this RCV |
+  | `date_last_evaluated` | ISO date, when ClinVar provides it |
+
+  Example (VCV000199699, `COL3A1`): one RCV is benign for familial thoracic
+  aortic aneurysm, another is conflicting for vascular Ehlers-Danlos, two are
+  VUS for "not provided". The aggregate says only "conflicting". Per-submission
+  traits are **not** a substitute: most SCVs in a VCV carry no TraitSet.
+
 - **Per-transcript HGVS**: `hgvs_transcripts` carries one record per
   (variant, transcript) with `transcript`, `hgvs_c`, `hgvs_p`,
   `consequence`, `so_id`, `mane_select`, `mane_plus_clinical`. ClinVar's XML

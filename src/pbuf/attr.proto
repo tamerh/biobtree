@@ -734,6 +734,22 @@ message ClinvarHgvsTranscript {
   bool mane_plus_clinical = 7;
 }
 
+// RcvClassification is one ClinVar RCV: the per-condition classification of a
+// VCV. A VCV may carry several RCVs (one per condition) that disagree; the
+// aggregate fields above only hold the preferred condition, so this list is
+// populated only for multi-RCV records.
+message RcvClassification {
+  string rcv_accession       = 1;  // RCV000477906
+  int32  rcv_version         = 2;  // 18
+  string condition_name      = 3;  // Ehlers-Danlos syndrome, type 4
+  string condition_db        = 4;  // MedGen | MONDO | OMIM | Orphanet | ...
+  string condition_id        = 5;  // C0268338 | MONDO:0017314 | 130050 | 286
+  string classification      = 6;  // Benign | Likely benign | Uncertain significance
+  string review_status       = 7;  // criteria provided, single submitter
+  int32  submission_count    = 8;  // 3
+  string date_last_evaluated = 9;  // 2025-12-19
+}
+
 message ClinvarAttr {
   // Identifiers
   string variation_id =1;                   // Primary key (VariationID)
@@ -777,6 +793,7 @@ message ClinvarAttr {
   repeated AlleleFrequency allele_frequencies = 24;     // Population frequencies
   string evidence_support = 25;             // Evidence level/support summary
   repeated ClinvarHgvsTranscript hgvs_transcripts = 29; // per-transcript c./p./consequence
+  repeated RcvClassification rcv = 30;       // per-condition RCV split (multi-RCV VCVs only)
   string id = 100; // transient - populated at runtime from Xref.Identifier
 }
 

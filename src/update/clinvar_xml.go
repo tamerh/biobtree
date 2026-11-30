@@ -562,14 +562,29 @@ func (c *clinvarXML) createXrefs(variation *xmlparser.XMLElement, variationID, s
 			}
 		}
 
-		// Condition/Phenotype cross-references from RCVList
+		// Condition/Phenotype cross-references from RCVList. Each RCV is also a
+		// per-condition classification: ClinVar can attach different classes to
+		// different conditions of the same VCV (the aggregate fields only keep the
+		// preferred one), so collect them for multi-RCV records below.
+		var rcvRows []*pbuf.RcvClassification
 		if rcvList := classified.Childs["RCVList"]; rcvList != nil && len(rcvList) > 0 {
 			for _, rcvAccession := range rcvList[0].Childs["RCVAccession"] {
+				rcvRow := &pbuf.RcvClassification{RcvAccession: strings.TrimSpace(rcvAccession.Attrs["Accession"])}
+				if v, verr := strconv.Atoi(strings.TrimSpace(rcvAccession.Attrs["Version"])); verr == nil {
+					rcvRow.RcvVersion = int32(v)
+				}
 				if conditionList := rcvAccession.Childs["ClassifiedConditionList"]; conditionList != nil && len(conditionList) > 0 {
 					for _, condition := range conditionList[0].Childs["ClassifiedCondition"] {
 						conditionDB := condition.Attrs["DB"]
 						conditionID := condition.Attrs["ID"]
 						conditionName := condition.InnerText
+						// First condition describes the RCV; the rest are additional
+						// traits of the same RCV (still emitted as xrefs/phenotypes).
+						if rcvRow.ConditionName == "" && conditionName != "" {
+							rcvRow.ConditionName = conditionName
+							rcvRow.ConditionDb = conditionDB
+							rcvRow.ConditionId = conditionID
+						}
 
 						// Store phenotype info
 						if conditionName != "" {
@@ -616,7 +631,32 @@ func (c *clinvarXML) createXrefs(variation *xmlparser.XMLElement, variationID, s
 						}
 					}
 				}
+
+				// RCV-level classification (Description carries the class text plus
+				// DateLastEvaluated/SubmissionCount; ReviewStatus is its own element).
+				if rcvClass := rcvAccession.Childs["RCVClassifications"]; rcvClass != nil && len(rcvClass) > 0 {
+					if germ := rcvClass[0].Childs["GermlineClassification"]; germ != nil && len(germ) > 0 {
+						if rs := germ[0].Childs["ReviewStatus"]; rs != nil && len(rs) > 0 {
+							rcvRow.ReviewStatus = strings.TrimSpace(rs[0].InnerText)
+						}
+						if desc := germ[0].Childs["Description"]; desc != nil && len(desc) > 0 {
+							rcvRow.Classification = strings.TrimSpace(desc[0].InnerText)
+							rcvRow.DateLastEvaluated = strings.TrimSpace(desc[0].Attrs["DateLastEvaluated"])
+							if n, nerr := strconv.Atoi(strings.TrimSpace(desc[0].Attrs["SubmissionCount"])); nerr == nil {
+								rcvRow.SubmissionCount = int32(n)
+							}
+						}
+					}
+				}
+				if rcvRow.RcvAccession != "" {
+					rcvRows = append(rcvRows, rcvRow)
+				}
 			}
+		}
+		// Single-RCV records are exactly the aggregate already stored above; the
+		// per-condition split only adds information when the VCV has several.
+		if len(rcvRows) > 1 {
+			attr.Rcv = rcvRows
 		}
 
 		// Additional condition cross-references from Classifications/GermlineClassification/ConditionList

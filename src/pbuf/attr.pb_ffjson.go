@@ -41869,6 +41869,32 @@ func (j *ClinicalSubmission) MarshalJSONBuf(buf fflib.EncodingBuffer) error {
 		fflib.WriteJsonString(buf, string(j.MethodType))
 		buf.WriteByte(',')
 	}
+	if len(j.Origin) != 0 {
+		buf.WriteString(`"origin":`)
+		fflib.WriteJsonString(buf, string(j.Origin))
+		buf.WriteByte(',')
+	}
+	if len(j.AffectedStatus) != 0 {
+		buf.WriteString(`"affected_status":`)
+		fflib.WriteJsonString(buf, string(j.AffectedStatus))
+		buf.WriteByte(',')
+	}
+	if len(j.Pmids) != 0 {
+		buf.WriteString(`"pmids":`)
+		if j.Pmids != nil {
+			buf.WriteString(`[`)
+			for i, v := range j.Pmids {
+				if i != 0 {
+					buf.WriteString(`,`)
+				}
+				fflib.WriteJsonString(buf, string(v))
+			}
+			buf.WriteString(`]`)
+		} else {
+			buf.WriteString(`null`)
+		}
+		buf.WriteByte(',')
+	}
 	buf.Rewind(1)
 	buf.WriteByte('}')
 	return nil
@@ -41889,6 +41915,12 @@ const (
 	ffjtClinicalSubmissionDateLastEvaluated
 
 	ffjtClinicalSubmissionMethodType
+
+	ffjtClinicalSubmissionOrigin
+
+	ffjtClinicalSubmissionAffectedStatus
+
+	ffjtClinicalSubmissionPmids
 )
 
 var ffjKeyClinicalSubmissionScvId = []byte("scv_id")
@@ -41902,6 +41934,12 @@ var ffjKeyClinicalSubmissionReviewStatus = []byte("review_status")
 var ffjKeyClinicalSubmissionDateLastEvaluated = []byte("date_last_evaluated")
 
 var ffjKeyClinicalSubmissionMethodType = []byte("method_type")
+
+var ffjKeyClinicalSubmissionOrigin = []byte("origin")
+
+var ffjKeyClinicalSubmissionAffectedStatus = []byte("affected_status")
+
+var ffjKeyClinicalSubmissionPmids = []byte("pmids")
 
 // UnmarshalJSON umarshall json - template of ffjson
 func (j *ClinicalSubmission) UnmarshalJSON(input []byte) error {
@@ -41964,6 +42002,14 @@ mainparse:
 			} else {
 				switch kn[0] {
 
+				case 'a':
+
+					if bytes.Equal(ffjKeyClinicalSubmissionAffectedStatus, kn) {
+						currentKey = ffjtClinicalSubmissionAffectedStatus
+						state = fflib.FFParse_want_colon
+						goto mainparse
+					}
+
 				case 'c':
 
 					if bytes.Equal(ffjKeyClinicalSubmissionClassification, kn) {
@@ -41984,6 +42030,22 @@ mainparse:
 
 					if bytes.Equal(ffjKeyClinicalSubmissionMethodType, kn) {
 						currentKey = ffjtClinicalSubmissionMethodType
+						state = fflib.FFParse_want_colon
+						goto mainparse
+					}
+
+				case 'o':
+
+					if bytes.Equal(ffjKeyClinicalSubmissionOrigin, kn) {
+						currentKey = ffjtClinicalSubmissionOrigin
+						state = fflib.FFParse_want_colon
+						goto mainparse
+					}
+
+				case 'p':
+
+					if bytes.Equal(ffjKeyClinicalSubmissionPmids, kn) {
+						currentKey = ffjtClinicalSubmissionPmids
 						state = fflib.FFParse_want_colon
 						goto mainparse
 					}
@@ -42009,6 +42071,24 @@ mainparse:
 						goto mainparse
 					}
 
+				}
+
+				if fflib.EqualFoldRight(ffjKeyClinicalSubmissionPmids, kn) {
+					currentKey = ffjtClinicalSubmissionPmids
+					state = fflib.FFParse_want_colon
+					goto mainparse
+				}
+
+				if fflib.EqualFoldRight(ffjKeyClinicalSubmissionAffectedStatus, kn) {
+					currentKey = ffjtClinicalSubmissionAffectedStatus
+					state = fflib.FFParse_want_colon
+					goto mainparse
+				}
+
+				if fflib.SimpleLetterEqualFold(ffjKeyClinicalSubmissionOrigin, kn) {
+					currentKey = ffjtClinicalSubmissionOrigin
+					state = fflib.FFParse_want_colon
+					goto mainparse
 				}
 
 				if fflib.AsciiEqualFold(ffjKeyClinicalSubmissionMethodType, kn) {
@@ -42081,6 +42161,15 @@ mainparse:
 
 				case ffjtClinicalSubmissionMethodType:
 					goto handle_MethodType
+
+				case ffjtClinicalSubmissionOrigin:
+					goto handle_Origin
+
+				case ffjtClinicalSubmissionAffectedStatus:
+					goto handle_AffectedStatus
+
+				case ffjtClinicalSubmissionPmids:
+					goto handle_Pmids
 
 				case ffjtClinicalSubmissionnosuchkey:
 					err = fs.SkipField(tok)
@@ -42246,6 +42335,132 @@ handle_MethodType:
 
 			j.MethodType = string(string(outBuf))
 
+		}
+	}
+
+	state = fflib.FFParse_after_value
+	goto mainparse
+
+handle_Origin:
+
+	/* handler: j.Origin type=string kind=string quoted=false*/
+
+	{
+
+		{
+			if tok != fflib.FFTok_string && tok != fflib.FFTok_null {
+				return fs.WrapErr(fmt.Errorf("cannot unmarshal %s into Go value for string", tok))
+			}
+		}
+
+		if tok == fflib.FFTok_null {
+
+		} else {
+
+			outBuf := fs.Output.Bytes()
+
+			j.Origin = string(string(outBuf))
+
+		}
+	}
+
+	state = fflib.FFParse_after_value
+	goto mainparse
+
+handle_AffectedStatus:
+
+	/* handler: j.AffectedStatus type=string kind=string quoted=false*/
+
+	{
+
+		{
+			if tok != fflib.FFTok_string && tok != fflib.FFTok_null {
+				return fs.WrapErr(fmt.Errorf("cannot unmarshal %s into Go value for string", tok))
+			}
+		}
+
+		if tok == fflib.FFTok_null {
+
+		} else {
+
+			outBuf := fs.Output.Bytes()
+
+			j.AffectedStatus = string(string(outBuf))
+
+		}
+	}
+
+	state = fflib.FFParse_after_value
+	goto mainparse
+
+handle_Pmids:
+
+	/* handler: j.Pmids type=[]string kind=slice quoted=false*/
+
+	{
+
+		{
+			if tok != fflib.FFTok_left_brace && tok != fflib.FFTok_null {
+				return fs.WrapErr(fmt.Errorf("cannot unmarshal %s into Go value for ", tok))
+			}
+		}
+
+		if tok == fflib.FFTok_null {
+			j.Pmids = nil
+		} else {
+
+			j.Pmids = []string{}
+
+			wantVal := true
+
+			for {
+
+				var tmpJPmids string
+
+				tok = fs.Scan()
+				if tok == fflib.FFTok_error {
+					goto tokerror
+				}
+				if tok == fflib.FFTok_right_brace {
+					break
+				}
+
+				if tok == fflib.FFTok_comma {
+					if wantVal == true {
+						// TODO(pquerna): this isn't an ideal error message, this handles
+						// things like [,,,] as an array value.
+						return fs.WrapErr(fmt.Errorf("wanted value token, but got token: %v", tok))
+					}
+					continue
+				} else {
+					wantVal = true
+				}
+
+				/* handler: tmpJPmids type=string kind=string quoted=false*/
+
+				{
+
+					{
+						if tok != fflib.FFTok_string && tok != fflib.FFTok_null {
+							return fs.WrapErr(fmt.Errorf("cannot unmarshal %s into Go value for string", tok))
+						}
+					}
+
+					if tok == fflib.FFTok_null {
+
+					} else {
+
+						outBuf := fs.Output.Bytes()
+
+						tmpJPmids = string(string(outBuf))
+
+					}
+				}
+
+				j.Pmids = append(j.Pmids, tmpJPmids)
+
+				wantVal = false
+			}
 		}
 	}
 
@@ -43403,6 +43618,22 @@ func (j *ClinvarAttr) MarshalJSONBuf(buf fflib.EncodingBuffer) error {
 		}
 		buf.WriteByte(',')
 	}
+	if len(j.OtherNames) != 0 {
+		buf.WriteString(`"other_names":`)
+		if j.OtherNames != nil {
+			buf.WriteString(`[`)
+			for i, v := range j.OtherNames {
+				if i != 0 {
+					buf.WriteString(`,`)
+				}
+				fflib.WriteJsonString(buf, string(v))
+			}
+			buf.WriteString(`]`)
+		} else {
+			buf.WriteString(`null`)
+		}
+		buf.WriteByte(',')
+	}
 	if len(j.Id) != 0 {
 		buf.WriteString(`"id":`)
 		fflib.WriteJsonString(buf, string(j.Id))
@@ -43477,6 +43708,8 @@ const (
 
 	ffjtClinvarAttrRcv
 
+	ffjtClinvarAttrOtherNames
+
 	ffjtClinvarAttrId
 )
 
@@ -43539,6 +43772,8 @@ var ffjKeyClinvarAttrEvidenceSupport = []byte("evidence_support")
 var ffjKeyClinvarAttrHgvsTranscripts = []byte("hgvs_transcripts")
 
 var ffjKeyClinvarAttrRcv = []byte("rcv")
+
+var ffjKeyClinvarAttrOtherNames = []byte("other_names")
 
 var ffjKeyClinvarAttrId = []byte("id")
 
@@ -43733,6 +43968,14 @@ mainparse:
 						goto mainparse
 					}
 
+				case 'o':
+
+					if bytes.Equal(ffjKeyClinvarAttrOtherNames, kn) {
+						currentKey = ffjtClinvarAttrOtherNames
+						state = fflib.FFParse_want_colon
+						goto mainparse
+					}
+
 				case 'p':
 
 					if bytes.Equal(ffjKeyClinvarAttrPositionVcf, kn) {
@@ -43807,6 +44050,12 @@ mainparse:
 
 				if fflib.SimpleLetterEqualFold(ffjKeyClinvarAttrId, kn) {
 					currentKey = ffjtClinvarAttrId
+					state = fflib.FFParse_want_colon
+					goto mainparse
+				}
+
+				if fflib.EqualFoldRight(ffjKeyClinvarAttrOtherNames, kn) {
+					currentKey = ffjtClinvarAttrOtherNames
 					state = fflib.FFParse_want_colon
 					goto mainparse
 				}
@@ -44097,6 +44346,9 @@ mainparse:
 
 				case ffjtClinvarAttrRcv:
 					goto handle_Rcv
+
+				case ffjtClinvarAttrOtherNames:
+					goto handle_OtherNames
 
 				case ffjtClinvarAttrId:
 					goto handle_Id
@@ -45286,6 +45538,80 @@ handle_Rcv:
 				}
 
 				j.Rcv = append(j.Rcv, tmpJRcv)
+
+				wantVal = false
+			}
+		}
+	}
+
+	state = fflib.FFParse_after_value
+	goto mainparse
+
+handle_OtherNames:
+
+	/* handler: j.OtherNames type=[]string kind=slice quoted=false*/
+
+	{
+
+		{
+			if tok != fflib.FFTok_left_brace && tok != fflib.FFTok_null {
+				return fs.WrapErr(fmt.Errorf("cannot unmarshal %s into Go value for ", tok))
+			}
+		}
+
+		if tok == fflib.FFTok_null {
+			j.OtherNames = nil
+		} else {
+
+			j.OtherNames = []string{}
+
+			wantVal := true
+
+			for {
+
+				var tmpJOtherNames string
+
+				tok = fs.Scan()
+				if tok == fflib.FFTok_error {
+					goto tokerror
+				}
+				if tok == fflib.FFTok_right_brace {
+					break
+				}
+
+				if tok == fflib.FFTok_comma {
+					if wantVal == true {
+						// TODO(pquerna): this isn't an ideal error message, this handles
+						// things like [,,,] as an array value.
+						return fs.WrapErr(fmt.Errorf("wanted value token, but got token: %v", tok))
+					}
+					continue
+				} else {
+					wantVal = true
+				}
+
+				/* handler: tmpJOtherNames type=string kind=string quoted=false*/
+
+				{
+
+					{
+						if tok != fflib.FFTok_string && tok != fflib.FFTok_null {
+							return fs.WrapErr(fmt.Errorf("cannot unmarshal %s into Go value for string", tok))
+						}
+					}
+
+					if tok == fflib.FFTok_null {
+
+					} else {
+
+						outBuf := fs.Output.Bytes()
+
+						tmpJOtherNames = string(string(outBuf))
+
+					}
+				}
+
+				j.OtherNames = append(j.OtherNames, tmpJOtherNames)
 
 				wantVal = false
 			}

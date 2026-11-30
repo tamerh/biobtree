@@ -243,6 +243,19 @@ func (c *clinvarXML) buildClinvarAttr(variation *xmlparser.XMLElement) pbuf.Clin
 				attr.Type = varType[0].InnerText
 			}
 
+			// Legacy/alternative variant names ("EX3-4DEL", "IVS5AS, 5-BP DEL,
+			// NT361-5"). They are not in HGVSlist but are what older literature and
+			// lab reports use, so keep them for search/matching. The Type attribute
+			// is usually absent at the variant level (the assertion-level copies use
+			// Type="NonHGVS"), so accept any non-empty name here.
+			if otherNames := allele.Childs["OtherNameList"]; otherNames != nil && len(otherNames) > 0 {
+				for _, other := range otherNames[0].Childs["Name"] {
+					if n := strings.TrimSpace(other.InnerText); n != "" {
+						attr.OtherNames = append(attr.OtherNames, n)
+					}
+				}
+			}
+
 			// GeneList — a variant may list several genes when it sits in a region
 			// of overlapping loci. ClinVar often lists a computed-overlap neighbour
 			// BEFORE the real gene (e.g. POLR2F "calculated" before SOX10 "submitted"
@@ -446,14 +459,29 @@ func (c *clinvarXML) buildClinvarAttr(variation *xmlparser.XMLElement) pbuf.Clin
 
 				if observed := assertion.Childs["ObservedInList"]; observed != nil && len(observed) > 0 {
 					for _, observedIn := range observed[0].Childs["ObservedIn"] {
+						// Sample context: germline vs somatic vs de novo, carrier vs
+						// affected. Only the method was stored before.
+						if sample := observedIn.Childs["Sample"]; sample != nil && len(sample) > 0 {
+							if origin := sample[0].Childs["Origin"]; origin != nil && len(origin) > 0 {
+								submission.Origin = strings.TrimSpace(origin[0].InnerText)
+							}
+							if affected := sample[0].Childs["AffectedStatus"]; affected != nil && len(affected) > 0 {
+								submission.AffectedStatus = strings.TrimSpace(affected[0].InnerText)
+							}
+						}
 						if method := observedIn.Childs["Method"]; method != nil && len(method) > 0 {
 							if methodType := method[0].Childs["MethodType"]; methodType != nil && len(methodType) > 0 {
 								submission.MethodType = methodType[0].InnerText
-								break
 							}
 						}
+						// Citations attached to this submission (which lab cited what).
+						submission.Pmids = append(submission.Pmids, citationPMIDs(observedIn)...)
 					}
 				}
+				if classification := assertion.Childs["Classification"]; classification != nil && len(classification) > 0 {
+					submission.Pmids = append(submission.Pmids, citationPMIDs(classification[0])...)
+				}
+				submission.Pmids = uniqueStrings(submission.Pmids)
 
 				attr.Submissions = append(attr.Submissions, submission)
 			}
@@ -465,6 +493,22 @@ func (c *clinvarXML) buildClinvarAttr(variation *xmlparser.XMLElement) pbuf.Clin
 	attr.NumberSubmitters = int32(len(attr.Submissions))
 
 	return attr
+}
+
+// citationPMIDs returns the PubMed IDs cited directly under an element
+// (<Citation><ID Source="PubMed">…), used for per-submission evidence.
+func citationPMIDs(el xmlparser.XMLElement) []string {
+	var out []string
+	for _, citation := range el.Childs["Citation"] {
+		for _, id := range citation.Childs["ID"] {
+			if strings.EqualFold(strings.TrimSpace(id.Attrs["Source"]), "PubMed") {
+				if v := strings.TrimSpace(id.InnerText); v != "" {
+					out = append(out, v)
+				}
+			}
+		}
+	}
+	return out
 }
 
 // createXrefs creates cross-references from variant to other databases
@@ -790,6 +834,7 @@ func (c *clinvarXML) createXrefs(variation *xmlparser.XMLElement, variationID, s
 	attr.PhenotypeList = uniqueStringsStable(attr.PhenotypeList)
 	attr.PhenotypeIds = uniqueStringsStable(attr.PhenotypeIds)
 	attr.HgvsExpressions = uniqueStrings(attr.HgvsExpressions)
+	attr.OtherNames = uniqueStrings(attr.OtherNames)
 }
 
 // extractAggregateCondition finds the aggregate germline condition — the single

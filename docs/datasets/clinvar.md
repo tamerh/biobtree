@@ -25,6 +25,15 @@ ClinVar is a freely accessible public archive of reports of the relationships am
 - **Review Status Tracking**: Captures assertion criteria and review status (stars)
 - **Phenotype Associations**: Links variants to disease phenotypes and HPO terms
 - **AlleleID Tracking**: Preserves NCBI's AlleleID for variant allele grouping
+- **Submission context**: each `submissions[]` entry now also carries
+  `origin` (`germline`/`somatic`/`de novo`/`maternal`/`paternal`/`unknown`),
+  `affected_status` (`yes`/`no`/`unknown`/`not provided`) and `pmids` — the
+  PubMed IDs cited by that specific SCV. Before this, only the submitter
+  method was kept, so germline-vs-somatic and carrier-vs-affected were lost.
+- **Legacy variant names**: `other_names` holds the `SimpleAllele/OtherNameList`
+  entries (e.g. `EX3-4DEL`, `1-BP DEL, 3720T`) that are not HGVS but are still
+  used by older literature and lab reports; they are searchable text, not
+  identifiers.
 - **Per-condition classifications (`rcv`)**: a VCV is not one assertion —
   ClinVar splits it into one RCV per condition and classifies each separately.
   `rcv` carries one record for every RCV of a **multi-RCV** VCV (single-RCV

@@ -851,7 +851,7 @@ func (d *Merge) Merge(c *configs.Conf, keep bool, federation string) (uint64, ui
 	// A failure here must not fail an otherwise successful build.
 	if d.dbVersion > 0 {
 		if err := update.WriteReleaseSnapshot(outDir, d.federation,
-			fmt.Sprintf("db_v%d", d.dbVersion), config.BinaryVersion()); err != nil {
+			fmt.Sprintf("db_v%d", d.dbVersion), config.BinaryVersion(), config); err != nil {
 			log.Printf("Warning: release snapshot not written: %v", err)
 		} else {
 			log.Printf("Release snapshot written for %s db_v%d", d.federation, d.dbVersion)

@@ -42,7 +42,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "error: no -db-version and cannot resolve <federation>/db")
 		os.Exit(1)
 	}
-	if err := update.WriteReleaseSnapshot(*outDir, *federation, dbv, *binaryVersion); err != nil {
+	if err := update.WriteReleaseSnapshot(*outDir, *federation, dbv, *binaryVersion, conf); err != nil {
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
 		os.Exit(1)
 	}

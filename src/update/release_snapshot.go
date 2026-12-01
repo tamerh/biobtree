@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"biobtree/configs"
 	"biobtree/service"
 )
 
@@ -40,9 +41,15 @@ var releaseIDUnsafe = regexp.MustCompile(`[^A-Za-z0-9._-]+`)
 
 // WriteReleaseSnapshot records one finished build. It is called at the end of a
 // successful generate; a failure here is logged and does not fail the build.
-func WriteReleaseSnapshot(outDir, federation, dbVersion, binaryVersion string) error {
+// conf must be the caller's initialised config: the generate command does not
+// initialise this package's global (only the update path does), which is why
+// relying on it here panicked at the end of a 9-hour build.
+func WriteReleaseSnapshot(outDir, federation, dbVersion, binaryVersion string, conf *configs.Conf) error {
 	if outDir == "" {
 		return fmt.Errorf("no output directory")
+	}
+	if conf == nil {
+		return fmt.Errorf("no config")
 	}
 	if federation == "" {
 		federation = "main"
@@ -52,8 +59,8 @@ func WriteReleaseSnapshot(outDir, federation, dbVersion, binaryVersion string) e
 		versions[federation] = dbVersion
 	}
 
-	metaJSON := json.RawMessage(service.MetaJSONString(config.Dataconf, config.Appconf, func(datasetKey string) string {
-		return versions[federationOf(datasetKey)]
+	metaJSON := json.RawMessage(service.MetaJSONString(conf.Dataconf, conf.Appconf, func(datasetKey string) string {
+		return versions[federationOf(conf, datasetKey)]
 	}))
 
 	now := time.Now().UTC()
@@ -145,11 +152,11 @@ func collectFederationVersions(outDir string) map[string]string {
 	return versions
 }
 
-func federationOf(datasetKey string) string {
-	if config == nil {
+func federationOf(conf *configs.Conf, datasetKey string) string {
+	if conf == nil {
 		return "main"
 	}
-	fed := config.Dataconf[datasetKey]["federation"]
+	fed := conf.Dataconf[datasetKey]["federation"]
 	if fed == "" {
 		return "main"
 	}

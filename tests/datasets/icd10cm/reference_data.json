@@ -1,0 +1,21 @@
+[
+  {
+    "id": "E11.9",
+    "code": "E11.9",
+    "code_compact": "E119",
+    "description": "Type 2 diabetes mellitus without complications",
+    "billable": true
+  },
+  {
+    "id": "A00",
+    "code": "A00",
+    "header": true,
+    "description": "Cholera"
+  },
+  {
+    "id": "N18.6",
+    "code": "N18.6",
+    "description": "End stage renal disease",
+    "billable": true
+  }
+]

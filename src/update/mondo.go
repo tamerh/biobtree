@@ -314,6 +314,7 @@ func (m *mondo) parseXref(line string, mondoID string, mondoDatasetID string) {
 	// addXref expects dataset names like "efo", "orphanet", not IDs like "22", "55"
 	var targetDatasetName string
 	var targetID string
+	var icdRelation string
 
 	if strings.HasPrefix(xrefID, "EFO:") {
 		// EFO is dataset 22 in biobtree
@@ -384,9 +385,17 @@ func (m *mondo) parseXref(line string, mondoID string, mondoDatasetID string) {
 		targetDatasetName = "icd9"
 		targetID = strings.TrimPrefix(xrefID, "ICD9:")
 	} else if strings.HasPrefix(xrefID, "ICD10CM:") {
-		// ICD-10-CM (clinical modification).
+		// ICD-10-CM (clinical modification). biotree keys ICD codes in their
+		// conventional dotted form, while MONDO stores them undotted (E119).
 		targetDatasetName = "icd10cm"
-		targetID = strings.TrimPrefix(xrefID, "ICD10CM:")
+		targetID = canonicalICD10(strings.TrimPrefix(xrefID, "ICD10CM:"))
+		if codes := icd10CodeSet(); codes != nil && !codes[targetID] {
+			return
+		}
+		icdRelation = "equivalent_to"
+		if strings.Contains(line, "MONDO:relatedTo") {
+			icdRelation = "related_to"
+		}
 	} else if strings.HasPrefix(xrefID, "ICD10WHO:") || strings.HasPrefix(xrefID, "ICD10:") || strings.HasPrefix(xrefID, "ICD10EXP:") {
 		// ICD-10 (WHO and expanded variants).
 		targetDatasetName = "icd10who"
@@ -423,7 +432,11 @@ func (m *mondo) parseXref(line string, mondoID string, mondoDatasetID string) {
 	if targetDatasetName != "" && targetID != "" {
 		// mondoID (e.g., MONDO:0005138) in mondo dataset -> targetID (e.g., EFO:0001071) in target dataset
 		// addXref creates both forward and reverse automatically
-		m.d.addXref(mondoID, mondoDatasetID, targetID, targetDatasetName, false)
+		if icdRelation != "" {
+			m.d.addXrefWithRelationship(mondoID, mondoDatasetID, targetID, targetDatasetName, false, icdRelation)
+		} else {
+			m.d.addXref(mondoID, mondoDatasetID, targetID, targetDatasetName, false)
+		}
 	}
 }
 

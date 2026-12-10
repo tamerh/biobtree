@@ -2193,6 +2193,11 @@ func (d *Merge) toProtoRoot(id string, kv map[string]*[]kvMessage, valIdx map[st
 				barr := []byte((*kvProp[k])[0].value)
 				ffjson.Unmarshal(barr, attr)
 				xref.Attributes = &pbuf.Xref_RefseqExon{attr}
+			case "icd10cm":
+				attr := &pbuf.Icd10Attr{}
+				barr := []byte((*kvProp[k])[0].value)
+				ffjson.Unmarshal(barr, attr)
+				xref.Attributes = &pbuf.Xref_Icd10{attr}
 			case "gencc":
 				attr := &pbuf.GenccAttr{}
 				barr := []byte((*kvProp[k])[0].value)
@@ -2969,6 +2974,11 @@ func (d *Merge) toProtoRoot(id string, kv map[string]*[]kvMessage, valIdx map[st
 				barr := []byte((*kvProp[k])[0].value)
 				ffjson.Unmarshal(barr, attr)
 				xref.Attributes = &pbuf.Xref_RefseqExon{attr}
+			case "icd10cm":
+				attr := &pbuf.Icd10Attr{}
+				barr := []byte((*kvProp[k])[0].value)
+				ffjson.Unmarshal(barr, attr)
+				xref.Attributes = &pbuf.Xref_Icd10{attr}
 			case "gencc":
 				attr := &pbuf.GenccAttr{}
 				barr := []byte((*kvProp[k])[0].value)

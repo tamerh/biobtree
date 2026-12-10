@@ -753,6 +753,19 @@ message RcvClassification {
   string date_last_evaluated = 9;  // 2025-12-19
 }
 
+// ICD-10-CM (dataset 831). One entry per code, keyed by the canonical dotted
+// form (E11.9); code_compact keeps the file form (E119). Public domain (CMS/CDC).
+message Icd10Attr {
+  string code              = 1;  // canonical dotted form (E11.9)
+  string code_compact      = 2;  // order-file form (E119)
+  string description       = 3;  // long description
+  string short_description = 4;  // short description
+  bool   billable          = 5;  // true when the code is HIPAA-billable
+  bool   header            = 6;  // non-billable category/header row
+  string parent_code       = 7;  // code with the last character removed, when present
+  string id = 100; // transient - populated at runtime from Xref.Identifier
+}
+
 message ClinvarAttr {
   // Identifiers
   string variation_id =1;                   // Primary key (VariationID)

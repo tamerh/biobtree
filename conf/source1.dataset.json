@@ -2233,6 +2233,22 @@
     "bucketMethod": "alphabetic",
     "federation": "main"
   },
+  "icd10cm": {
+    "id": "766",
+    "name": "ICD-10-CM",
+    "aliases": "ICD10CM,ICD-10-CM,ICD10,diagnosis code,clinical code,billing code",
+    "url": "https://www.icd10data.com/ICD10CM/Codes/\u00a3{id}",
+    "path": "raw_data/icd10/icd10cm_order.tsv.gz",
+    "useLocalFile": "yes",
+    "hasFilter": "yes",
+    "attrs": "code,code_compact,description,short_description,billable,header,parent_code",
+    "compact_fields": "code,description,billable",
+    "test_entries_count": "2000",
+    "bucketMethod": "alphanum",
+    "keyScheme": "ICD-10-CM code (dotted E11.9 or compact E119)",
+    "data_version": "ICD-10-CM FY2027 (CMS/CDC, public domain; prepared by src/scripts/icd10/icd10_prepare.py)",
+    "federation": "main"
+  },
   "refseq_exon": {
     "id": "830",
     "name": "RefSeq Exons",

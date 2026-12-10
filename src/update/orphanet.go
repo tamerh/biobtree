@@ -21,11 +21,15 @@ type orphanet struct {
 
 // orphaEntry holds disorder data aggregated across multiple XML files
 type orphaEntry struct {
-	attr       *pbuf.OrphanetAttr
-	orphaCode  string
-	omimIDs    []string
-	mondoID    string
-	meshIDs    []string
+	attr      *pbuf.OrphanetAttr
+	orphaCode string
+	omimIDs   []string
+	mondoID   string
+	meshIDs   []string
+	// icd10 maps a canonical dotted ICD-10-CM code to its Orphanet mapping
+	// relation ("exact" or "attributed"); values are bare ICD codes, often WHO
+	// ranges, so only codes present in the icd10 dataset link.
+	icd10      map[string]string
 	geneCount  int
 	phenoCount int
 }
@@ -220,6 +224,23 @@ func (o *orphanet) parseProduct1(entries map[string]*orphaEntry, testLimit int, 
 						}
 					case "MeSH":
 						entry.meshIDs = append(entry.meshIDs, ref)
+					case "ICD-10":
+						rel := "attributed"
+						if relList := extRef.Childs["DisorderMappingICDRelation"]; relList != nil && len(relList) > 0 {
+							if nameList := relList[0].Childs["Name"]; nameList != nil && len(nameList) > 0 {
+								if strings.HasPrefix(strings.TrimSpace(nameList[0].InnerText), "Exact mapping") {
+									rel = "exact"
+								}
+							}
+						}
+						code := canonicalICD10(ref)
+						if codes := icd10CodeSet(); codes != nil && !codes[code] {
+							continue
+						}
+						if entry.icd10 == nil {
+							entry.icd10 = map[string]string{}
+						}
+						entry.icd10[code] = rel
 					}
 				}
 			}
@@ -588,6 +609,14 @@ func (o *orphanet) saveAllEntries(entries map[string]*orphaEntry) {
 		// Cross-references to MeSH
 		for _, meshID := range entry.meshIDs {
 			o.d.addXref(orphaCode, sourceID, meshID, "mesh", false)
+		}
+
+		// Cross-references to ICD-10-CM. Orphanet also cites WHO codes/ranges;
+		// addXref drops targets that are not built as icd10 entries, so only
+		// codes present in the CMS table link. The relation distinguishes the
+		// ~605 exact mappings from Orphanet-attributed codes.
+		for code, rel := range entry.icd10 {
+			o.d.addXrefWithRelationship(orphaCode, sourceID, code, "icd10cm", false, rel)
 		}
 
 		// Cross-references to HPO phenotypes

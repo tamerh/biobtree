@@ -186,6 +186,9 @@ func extractField(xref *pbuf.Xref, field string) string {
 	if a := xref.GetRefseqExon(); a != nil {
 		return extractRefSeqExonField(a, field)
 	}
+	if a := xref.GetIcd10(); a != nil {
+		return extractIcd10Field(a, field)
+	}
 	if a := xref.GetChebi(); a != nil {
 		return extractChebiField(a, field)
 	}
@@ -1142,6 +1145,34 @@ func extractRefseqField(a *pbuf.RefSeqAttr, field string) string {
 		return fmt.Sprintf("%d", a.SeqLength)
 	case "protein_length":
 		return fmt.Sprintf("%d", a.ProteinLength)
+	default:
+		return ""
+	}
+}
+
+// extractIcd10Field extracts a field from Icd10Attr
+func extractIcd10Field(a *pbuf.Icd10Attr, field string) string {
+	switch field {
+	case "code":
+		return a.Code
+	case "code_compact":
+		return a.CodeCompact
+	case "description":
+		return a.Description
+	case "short_description":
+		return a.ShortDescription
+	case "billable":
+		if a.Billable {
+			return "true"
+		}
+		return "false"
+	case "header":
+		if a.Header {
+			return "true"
+		}
+		return "false"
+	case "parent_code":
+		return a.ParentCode
 	default:
 		return ""
 	}

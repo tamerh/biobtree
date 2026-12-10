@@ -71,13 +71,6 @@
     "url": "http://www.icd9data.com/getICD9Code.ashx?icd9=\u00a3{id}",
     "bucketMethod": "alphanum"
   },
-  "icd10cm": {
-    "aliases": "ICD10CM,ICD-10-CM",
-    "name": "ICD-10-CM",
-    "id": "766",
-    "url": "https://www.icd10data.com/ICD10CM/Codes/\u00a3{id}",
-    "bucketMethod": "alphanum"
-  },
   "icd10who": {
     "aliases": "ICD10WHO,ICD-10",
     "name": "ICD-10 (WHO)",

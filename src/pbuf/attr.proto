@@ -766,6 +766,16 @@ message Icd10Attr {
   string id = 100; // transient - populated at runtime from Xref.Identifier
 }
 
+// ICD-9-CM diagnosis codes (dataset 765; frozen at v32, public domain).
+message Icd9Attr {
+  string code              = 1;  // canonical dotted form (001.0, E800.0, V10.3)
+  string code_compact      = 2;  // CMS form (0010, E8000, V103)
+  string description       = 3;
+  string short_description = 4;
+  string parent_code       = 5;  // code with the last character removed
+  string id = 100; // transient - populated at runtime from Xref.Identifier
+}
+
 message ClinvarAttr {
   // Identifiers
   string variation_id =1;                   // Primary key (VariationID)

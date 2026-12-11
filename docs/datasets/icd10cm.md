@@ -57,6 +57,10 @@ Lite/compact schema: `id|code|description|billable`.
 
 - **ICD-10-WHO is not ingested** (WHO license is NC-SA; Orphanet WHO ranges are
   filtered out). The reserved target id `767` remains unused.
+- **ICD-11 is not ingested**: WHO publishes ICD-11 under CC BY-ND 4.0, whose
+  no-derivatives clause is incompatible with a queryable code→label table. The
+  reserved target id `768` stays a passive xref target, so MONDO
+  `icd11.foundation:` links still resolve at icd.who.int but are not local entries.
 - **Phecode mapping is not ingested**: PhecodeX ships ICD→phecode maps but the
   repository declares no license, so it is blocked until the authors clarify.
 - ICD-10-CM is a US clinical modification; it is not a substitute for the WHO

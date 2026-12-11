@@ -51,8 +51,29 @@ VCF ID or coordinate key.
 | `predicted_effects` | e.g. `LOF:TP53`, `COPY_GAIN:OR4F5` |
 | `intergenic` | `PREDICTED_INTERGENIC` flag |
 
-## Cross-references
+## Lite / map schema
 
+`mode=lite` rows (including `>>hgnc>>gnomad_sv` and other map chains) use the
+compact projection:
+
+```
+id|chromosome|start|svtype|end|af|grpmax_af|filters
+```
+
+So a chain row carries the coordinates needed for interval joins without a
+per-SV `entry()` call:
+
+```
+GNOMAD-SV_V3_DEL_CHRX_0006C738|X|32518000|DEL|32535697|5.21208e-05|0.000116722|PASS
+```
+
+`chromosome` is without the `chr` prefix (`X`, `1`, `MT`). **BND caveat:** for
+`svtype=BND` the stored `start` is the breakend position and `end` is the mate
+`END` (which may be on another chromosome), and BND sites are not in the
+interval index. Treat BND as a point (use `start`) or exclude it from
+reciprocal-overlap matching rather than spanning `start..end`.
+
+## Cross-references
 - `hgnc` — from `PREDICTED_LOF`, `PREDICTED_COPY_GAIN`,
   `PREDICTED_PARTIAL_EXON_DUP`, `PREDICTED_PROMOTER`, `PREDICTED_UTR`, etc.
   Gene symbols are resolved to the **exact** official HGNC symbol, not the

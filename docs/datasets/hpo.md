@@ -192,7 +192,9 @@ python3 run_tests.py hpo
 - Parse ~280K disease-phenotype annotations
 - Create HPO ↔ OMIM cross-references
 - Create HPO ↔ Orphanet cross-references
-- Preserve evidence codes and frequency in xref evidence field
+- Preserve evidence codes and qualifiers in the xref evidence field as
+  semicolon-separated tags: `PCS;freq=3/8;onset=HP:0003577;sex=FEMALE;aspect=inheritance`
+  (`freq`, `onset` and `sex` appear only when present in the annotation)
 
 ### Storage Model
 
@@ -212,7 +214,11 @@ python3 run_tests.py hpo
 
 3. **Embedded diseases field**: The `HPOAttr.diseases` repeated field is defined but currently populated via cross-references rather than embedded data. This allows the xref-based query system to work while enabling future enhancement for fully embedded queryable disease data.
 
-4. **Frequency as string**: Frequency data is stored in evidence string format (e.g., "PCS;freq=3/8") rather than as a queryable numeric field. Future enhancement could parse and store as double for numeric filtering.
+4. **Qualifiers as strings**: Frequency, onset and sex are stored as tags in the
+   evidence string (`PCS;freq=3/8;onset=HP:0003577;sex=FEMALE`), not as
+   queryable fields. Onset is kept as the HPO term id; resolve its label via the
+   `hpo` dataset. Future enhancement could promote these to typed, filterable
+   fields.
 
 ## Data Statistics
 

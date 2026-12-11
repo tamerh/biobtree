@@ -232,6 +232,7 @@ message Xref {
     GnomadSvAttr gnomad_sv=829;
     RefSeqExonAttr refseq_exon=830;
     Icd10Attr icd10=831;
+    Icd9Attr icd9=832;
     SaprotAttr saprot=815;
 
   }

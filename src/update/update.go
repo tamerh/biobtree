@@ -832,6 +832,12 @@ func (d *DataUpdate) Update() (uint64, uint64) {
 			d.datasets2 = append(d.datasets2, data)
 			go icd.update()
 			break
+		case "icd9":
+			d.wg.Add(1)
+			i9 := icd9{source: data, d: d}
+			d.datasets2 = append(d.datasets2, data)
+			go i9.update()
+			break
 		case "mesh":
 			d.wg.Add(1)
 			m := mesh{source: data, d: d, treeToDescriptor: make(map[string]string)}

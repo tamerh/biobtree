@@ -1,0 +1,5 @@
+[
+  {"id": "001.0", "code": "001.0", "code_compact": "0010", "description": "Cholera due to vibrio cholerae"},
+  {"id": "250.00", "code": "250.00", "code_compact": "25000", "description": "Diabetes mellitus without complication, type II or unspecified type, not stated as uncontrolled"},
+  {"id": "E800.0", "code": "E800.0", "code_compact": "E8000", "description": "Railway accident involving collision with rolling stock and injuring railway employee"}
+]

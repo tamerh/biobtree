@@ -190,6 +190,7 @@ Taxonomy, toxicogenomics, gene sets, and specialized datasets.
 | alphamissense_aa | AlphaMissense protein-centric view, keyed `uniprot:protein_variant` | [README](alphamissense.md#protein-centric-view-alphamissense_aa-id-829) |
 | refseq_exon | Human RefSeq exon coordinates per transcript (GRCh38 GFF) | [README](refseq_exon.md) |
 | icd10cm | ICD-10-CM diagnosis codes (public domain), with MONDO/Orphanet disease links | [README](icd10cm.md) |
+| icd9 | ICD-9-CM diagnosis codes (frozen 2014) + 2018 GEM crosswalk to ICD-10-CM | [README](icd9.md) |
 
 ---
 

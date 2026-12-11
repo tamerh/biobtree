@@ -1301,6 +1301,11 @@ func (s *Service) execCelGo(query *query.Query, targetXref *pbuf.Xref) (bool, er
 			attr.Id = id
 			evalMap["icd10cm"] = attr
 		}
+	case "icd9":
+		if attr := targetXref.GetIcd9(); attr != nil {
+			attr.Id = id
+			evalMap["icd9"] = attr
+		}
 	case "gencc":
 		if attr := targetXref.GetGencc(); attr != nil {
 			attr.Id = id

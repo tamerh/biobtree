@@ -354,6 +354,15 @@ func hpoFrequencyRange(hpoFreqID string) string {
 	}
 }
 
+// appendEvidenceTag appends a "key=value" tag to a semicolon-separated evidence
+// string without producing empty or doubled separators.
+func appendEvidenceTag(evidence, tag string) string {
+	if evidence == "" {
+		return tag
+	}
+	return evidence + ";" + tag
+}
+
 // parsePhenotypeAnnotations parses phenotype.hpoa file for disease-phenotype associations
 // This is the official HPO annotation file containing ~280K disease-phenotype associations
 // Format: 12 tab-separated columns (see https://obophenotype.github.io/human-phenotype-ontology/annotations/phenotype_hpoa/)
@@ -423,7 +432,9 @@ func (h *hpo) parsePhenotypeAnnotations(path string) {
 		qualifier := fields[2]   // "NOT" or empty
 		hpoID := fields[3]       // HP:0011097
 		evidence := fields[5]    // PCS, TAS, IEA
+		onset := fields[6]       // age-of-onset HP term (optional)
 		frequency := fields[7]   // "1/2" or "HP:0040283" (optional)
+		sex := fields[8]         // MALE, FEMALE (optional)
 		aspect := fields[10]     // P, I, C, M, H
 
 		// Skip negative associations (NOT qualifier)
@@ -454,17 +465,21 @@ func (h *hpo) parsePhenotypeAnnotations(path string) {
 				f = hpoFrequencyRange(frequency)
 			}
 			if f != "" {
-				evidenceStr = evidence + ";freq=" + f
+				evidenceStr = appendEvidenceTag(evidence, "freq="+f)
 			}
+		}
+		// Onset is itself an HPO term (e.g. HP:0003577 congenital onset); keep the
+		// term id so a consumer can resolve its label through the hpo dataset.
+		if onset != "" && strings.HasPrefix(onset, "HP:") {
+			evidenceStr = appendEvidenceTag(evidenceStr, "onset="+onset)
+		}
+		if sex != "" {
+			evidenceStr = appendEvidenceTag(evidenceStr, "sex="+sex)
 		}
 		// Tag inheritance-aspect rows so a consumer can distinguish a mode-of-
 		// inheritance term (HP:0000007 ...) from a phenotypic abnormality.
 		if aspect == "I" {
-			if evidenceStr == "" {
-				evidenceStr = "aspect=inheritance"
-			} else {
-				evidenceStr = evidenceStr + ";aspect=inheritance"
-			}
+			evidenceStr = appendEvidenceTag(evidenceStr, "aspect=inheritance")
 		}
 
 		// Determine target dataset and ID from database_id prefix

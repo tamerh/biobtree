@@ -101,5 +101,4 @@ See [Testing Guide](testing.md) for details.
 
 ## See Also
 
-- [Technical Internals](../internals/) - Deep architecture docs
 - [tests/README.md](../../tests/README.md) - Testing documentation

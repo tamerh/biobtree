@@ -102,4 +102,3 @@ Lite mode is optimized for AI agents and bulk operations.
 
 - [Query Syntax](../api/query-syntax.md) - Detailed query reference
 - [Datasets](../datasets/index.md) - All supported databases
-- [Technical Internals](../internals/) - Architecture deep-dives

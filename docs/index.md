@@ -14,7 +14,6 @@ Welcome to the Biobtree documentation. Biobtree provides unified access to 95+ b
 | [Knowledge Graph Export](kg_export/index.md) | Biolink/KGX export of the graph |
 | [Benchmark](benchmark/index.md) | Evaluation of BioBTree as a tool set for LLMs |
 | [Development](development/) | Contributing, adding datasets, testing |
-| [Internals](internals/) | Technical deep-dives (k-way merge, bucket system) |
 
 ---
 

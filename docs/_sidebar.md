@@ -25,9 +25,3 @@
   - [Overview](development/index.md)
   - [Adding Datasets](development/adding-datasets.md)
 
-- Internals
-  - [Overview](internals/index.md)
-  - [K-Way Merge](internals/k-way-merge.md)
-  - [Bucket System](internals/bucket-system.md)
-  - [State Management](internals/state-management.md)
-  - [Sorting System](internals/sorting-system.md)

@@ -23,6 +23,7 @@ new_lookup/
 .gemini/
 CLAUDE.md
 AGENTS.md
+internal-docs/
 .env.mk
 **/cachedist/
 dist/

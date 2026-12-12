@@ -67,11 +67,11 @@ per-SV `entry()` call:
 GNOMAD-SV_V3_DEL_CHRX_0006C738|X|32518000|DEL|32535697|5.21208e-05|0.000116722|PASS
 ```
 
-`chromosome` is without the `chr` prefix (`X`, `1`, `MT`). **BND caveat:** for
-`svtype=BND` the stored `start` is the breakend position and `end` is the mate
-`END` (which may be on another chromosome), and BND sites are not in the
-interval index. Treat BND as a point (use `start`) or exclude it from
-reciprocal-overlap matching rather than spanning `start..end`.
+`chromosome` is without the `chr` prefix (`X`, `1`, `MT`). **BND caveat:** BND
+sites are not in the interval index. Usually a BND row has `start == end`; when
+the VCF carries a mate `END` (possibly on another chromosome) the stored `end`
+differs from `start`. For reciprocal-overlap matching, treat BND as a point
+(use `start`) or exclude it rather than spanning `start..end`.
 
 ## Cross-references
 - `hgnc` — from `PREDICTED_LOF`, `PREDICTED_COPY_GAIN`,
